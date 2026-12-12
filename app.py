@@ -11,6 +11,7 @@ import calendar
 from zoneinfo import ZoneInfo
 from werkzeug.security import generate_password_hash, check_password_hash
 from reportlab.lib.pagesizes import A4
+from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_CENTER
@@ -185,6 +186,27 @@ class QRCodeFlowable(Flowable):
         renderPDF.draw(drawing, self.canv, 0, 0)
 
 
+class NumberedCanvas(Canvas):
+    """Render accurate Page X of Y footers after ReportLab knows the page count."""
+    def __init__(self, *args, **kwargs):
+        Canvas.__init__(self, *args, **kwargs)
+        self._saved_page_states = []
+
+    def showPage(self):
+        self._saved_page_states.append(dict(self.__dict__))
+        self._startPage()
+
+    def save(self):
+        total_pages = len(self._saved_page_states)
+        for page_number, state in enumerate(self._saved_page_states, start=1):
+            self.__dict__.update(state)
+            self.setFillColor(colors.HexColor("#555B66"))
+            self.setFont("GreekSans", 7.2)
+            self.drawRightString(A4[0]-18*mm, 7*mm, f"Page {page_number} of {total_pages}")
+            Canvas.showPage(self)
+        Canvas.save(self)
+
+
 def _make_pdf_source(row):
     """Create the three-page employment agreement and show its real workflow status."""
     buffer = BytesIO()
@@ -232,7 +254,6 @@ def _make_pdf_source(row):
         canvas.drawCentredString(page_w/2, 12*mm, footer)
         canvas.setFillColor(colors.HexColor("#555B66")); canvas.setFont("GreekSans", 7.2)
         canvas.drawString(18*mm, 7*mm, "Cyprus time: " + cyprus_now().strftime("%d/%m/%Y %H:%M %Z"))
-        canvas.drawRightString(page_w-18*mm, 7*mm, f"Page {pdf_doc.page} of 3")
         canvas.restoreState()
 
     story = []
@@ -293,15 +314,19 @@ def _make_pdf_source(row):
     offer_date = row["created_on"] or english_date(cyprus_now().date())
     # Use a fixed-height nested table for the employer signature and stamp.
     # This prevents image/text flowables from overlapping in the PDF cell.
+    # Keep the signature and stamp areas blank for an authorized representative
+    # to sign and apply the genuine company stamp. This avoids OCR-like artifacts
+    # from low-resolution embedded signature/stamp artwork.
+    stamp_area = Table([[Paragraph("", styles["Tiny"])]], colWidths=[68*mm], rowHeights=[23*mm])
+    stamp_area.setStyle(TableStyle([("BOX", (0,0), (-1,-1), .6, colors.HexColor("#AAB1BC"))]))
     employer_rows = [
         [Paragraph("<b>AUTHORIZED EMPLOYER REPRESENTATIVE</b>", styles["Tiny"])],
-        [Paragraph("Authorized signature:", styles["Tiny"])],
-        [RLImage(str(SIGNATURE_PATH), width=45*mm, height=14*mm, kind="proportional") if SIGNATURE_PATH.exists() else Paragraph("Signature not supplied", styles["Tiny"])],
-        [Paragraph("Company stamp:", styles["Tiny"])],
-        [RLImage(str(COMPANY_STAMP_PATH), width=24*mm, height=24*mm, kind="proportional") if COMPANY_STAMP_PATH.exists() else Paragraph("Stamp not supplied", styles["Tiny"])],
+        [Paragraph("Authorized signature: __________________________________", styles["Tiny"])],
+        [Paragraph("Company stamp (to be applied by the authorized representative):", styles["Tiny"])],
+        [stamp_area],
         [Paragraph("Date of issue: " + escape(offer_date), styles["Tiny"])],
     ]
-    employer_cell = Table(employer_rows, colWidths=[73*mm], rowHeights=[7*mm, 7*mm, 16*mm, 7*mm, 26*mm, 8*mm])
+    employer_cell = Table(employer_rows, colWidths=[73*mm], rowHeights=[8*mm, 12*mm, 9*mm, 25*mm, 8*mm])
     employer_cell.setStyle(TableStyle([
         ("VALIGN", (0,0), (-1,-1), "MIDDLE"),
         ("LEFTPADDING", (0,0), (-1,-1), 1), ("RIGHTPADDING", (0,0), (-1,-1), 1),
@@ -333,7 +358,7 @@ def _make_pdf_source(row):
         ("LEFTPADDING", (0,0), (-1,-1), 6), ("RIGHTPADDING", (0,0), (-1,-1), 6),
         ("TOPPADDING", (0,0), (-1,-1), 5), ("BOTTOMPADDING", (0,0), (-1,-1), 5)]))
     story.append(qr_block)
-    doc.build(story, onFirstPage=header_footer, onLaterPages=header_footer)
+    doc.build(story, onFirstPage=header_footer, onLaterPages=header_footer, canvasmaker=NumberedCanvas)
     buffer.seek(0)
     return buffer
 
