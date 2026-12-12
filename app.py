@@ -471,7 +471,15 @@ def generate():
              working_hours, contract_duration, joining_date, work_location, accommodation, benefits, status, issued_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ISSUED', ?)""", values + (cyprus_now().isoformat(timespec="seconds"),))
         offer_id = cur.lastrowid
-        ref_no = f"CC-{date.today().year}-{offer_id:06d}"
+        # Keep a sequential 3-digit base and add a random 3-digit suffix.
+        # Check the UNIQUE ref_no constraint so every issued reference is distinct.
+        ref_base = offer_id % 1000
+        while True:
+            random_suffix = secrets.randbelow(1000)
+            ref_no = f"CC-{date.today().year}-{ref_base:03d}{random_suffix:03d}"
+            exists = con.execute("SELECT 1 FROM offers WHERE ref_no=?", (ref_no,)).fetchone()
+            if not exists:
+                break
         con.execute("UPDATE offers SET ref_no=? WHERE id=?", (ref_no, offer_id))
         row = con.execute("SELECT * FROM offers WHERE id=?", (offer_id,)).fetchone()
     pdf = make_pdf(row)
