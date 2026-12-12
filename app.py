@@ -323,7 +323,7 @@ def _make_pdf_source(row):
     story.append(signatures)
     story.append(Spacer(1, 3*mm))
     # QR points to a public verification endpoint; never embed passport data in the QR.
-    public_base = os.environ.get("CHARALAMBIDES_PUBLIC_URL", "http://127.0.0.1:5000").rstrip("/")
+    public_base = os.environ.get("CHARALAMBIDES_PUBLIC_URL", "https://charalambides-christis-ltd.onrender.com").rstrip("/")
     verify_url = f"{public_base}{url_for('verify_offer', ref_no=row['ref_no'])}"
     qr_data = verify_url
     qr_block = Table([[QRCodeFlowable(qr_data, size=39*mm), Paragraph(
@@ -383,10 +383,11 @@ def verify_offer(ref_no=None):
     entered_ref = (request.form.get("ref_no") if submitted else (ref_no or request.args.get("ref", ""))).strip().upper()
     found = False
     offer = None
-    checked = False
+    # A reference embedded in a QR URL is verified immediately on page load.
+    # Manual form submissions continue to work for visitors without a QR code.
+    checked = bool(entered_ref)
 
-    if submitted and entered_ref:
-        checked = True
+    if checked and entered_ref:
         with get_db() as con:
             offer = con.execute(
                 """SELECT ref_no, created_on, issued_at, status, full_name, passport_no,

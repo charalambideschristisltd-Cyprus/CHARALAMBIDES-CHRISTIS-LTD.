@@ -36,7 +36,7 @@ button{width:100%;margin-top:12px;min-height:48px;border:0;border-radius:8px;bac
     <div><h1>CHARALAMBIDES CHRISTIS LTD.</h1><p>Employment Offer Verification · Cyprus</p></div>
   </header>
   <h2>Verify Job Offer</h2>
-  <p class="intro">Enter the reference number printed on the employment offer, then select Verify Offer.</p>
+  <p class="intro">If you opened this page by scanning an offer QR code, its reference is checked automatically below. You can also enter a reference number manually.</p>
 
   <form method="post" action="{{ url_for('verify_offer') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
