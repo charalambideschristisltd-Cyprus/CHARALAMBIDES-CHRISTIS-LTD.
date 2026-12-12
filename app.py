@@ -369,18 +369,29 @@ def _make_pdf_source(row):
     story += section("9. DEDUCTIONS AND PAYROLL", "Any salary deduction must be lawful, explained to the Employee and recorded on the relevant payslip. Statutory payroll contributions and taxes will be handled as required by applicable law.")
     story += section("10. HEALTH, SAFETY AND INSURANCE", "The Employer will maintain the workplace health and safety arrangements and statutory employer insurance required under the laws of the Republic of Cyprus. The Employee is expected to follow the Employer's reasonable health and safety instructions and report workplace hazards or incidents promptly.")
 
+    # Keep the final acceptance page compact so the document reliably remains 3 pages.
+    styles.add(ParagraphStyle(name="FinalBodyCompact", parent=styles["BodyText"], fontName="GreekSans", fontSize=7.5,
+        leading=8.8, spaceAfter=1.2))
+    styles.add(ParagraphStyle(name="FinalSectionHeadCompact", parent=styles["Heading2"], fontName="GreekSans-Bold", fontSize=8.3,
+        leading=9.2, textColor=colors.HexColor("#006B3C"), spaceBefore=2, spaceAfter=1))
     story += [PageBreak(), Paragraph("FINAL TERMS AND ACCEPTANCE", styles["PageHeading"])]
-    story += final_section("11. TRAVEL AND ARRIVAL ARRANGEMENTS", "Airfare to Cyprus, airport collection, local transportation and other relocation expenses are not included in this offer unless the Employer and Employee expressly agree otherwise in a separate written document. The Employee should retain any written confirmation of travel or relocation support agreed by the parties.")
-    story += final_section("12. GOVERNING LAW AND DISPUTES", "The employment relationship is governed by the applicable laws of the Republic of Cyprus. Any dispute or employment-related issue will be handled in accordance with the procedures and competent authorities provided for by applicable law.")
-    story += final_section("13. ENTIRE AGREEMENT AND AMENDMENTS", "This offer summarizes the proposed principal terms of employment and is to be read together with the written employment agreement. Any change to the agreed terms will take effect only when recorded in writing and accepted by both parties. Nothing in this offer limits either party's rights or obligations under mandatory Cyprus employment law.")
-    story += [Spacer(1, 4*mm), Paragraph("SIGNATURES", styles["SectionHead"])]
+    def final_section_compact(title, text):
+        return [Paragraph(title, styles["FinalSectionHeadCompact"]), Paragraph(str(text), styles["FinalBodyCompact"])]
+    story += final_section_compact("11. TRAVEL AND ARRIVAL ARRANGEMENTS", "Airfare to Cyprus, airport collection, local transportation and other relocation expenses are not included in this offer unless the Employer and Employee expressly agree otherwise in a separate written document. The Employee should retain any written confirmation of travel or relocation support agreed by the parties.")
+    story += final_section_compact("12. GOVERNING LAW AND DISPUTES", "The employment relationship is governed by the applicable laws of the Republic of Cyprus. Any dispute or employment-related issue will be handled in accordance with the procedures and competent authorities provided for by applicable law.")
+    story += final_section_compact("13. ENTIRE AGREEMENT AND AMENDMENTS", "This offer summarizes the proposed principal terms of employment and is to be read together with the written employment agreement. Any change to the agreed terms will take effect only when recorded in writing and accepted by both parties. Nothing in this offer limits either party's rights or obligations under mandatory Cyprus employment law.")
+    story += [Spacer(1, 1.5*mm), Paragraph("SIGNATURES", styles["FinalSectionHeadCompact"])]
     offer_date = row["created_on"] or english_date(cyprus_now().date())
-    # Include the supplied company signature and stamp artwork in a compact,
-    # fixed-size employer authorization panel. Keep both as images (not OCR text)
-    # to avoid scattered text tokens in the extracted PDF layer.
-    signature_image = RLImage(str(SIGNATURE_PATH), width=48*mm, height=17.7*mm, kind="proportional") if SIGNATURE_PATH.exists() else Paragraph("Authorized signature: __________________________", styles["Tiny"])
-    stamp_image = RLImage(str(COMPANY_STAMP_PATH), width=27*mm, height=27*mm, kind="proportional") if COMPANY_STAMP_PATH.exists() else Paragraph("Company stamp", styles["Tiny"])
-    stamp_holder = Table([[stamp_image]], colWidths=[68*mm], rowHeights=[28*mm])
+
+    # Use the actual supplied transparent artwork. Compact fixed dimensions keep
+    # the signature/stamp panel and QR block on page 3 rather than spilling to 4.
+    if not SIGNATURE_PATH.exists():
+        raise FileNotFoundError(f"Required company signature image is missing: {SIGNATURE_PATH}")
+    if not COMPANY_STAMP_PATH.exists():
+        raise FileNotFoundError(f"Required company stamp image is missing: {COMPANY_STAMP_PATH}")
+    signature_image = RLImage(str(SIGNATURE_PATH), width=39*mm, height=14.4*mm, kind="proportional")
+    stamp_image = RLImage(str(COMPANY_STAMP_PATH), width=21*mm, height=21*mm, kind="proportional")
+    stamp_holder = Table([[stamp_image]], colWidths=[60*mm], rowHeights=[22*mm])
     stamp_holder.setStyle(TableStyle([("VALIGN", (0,0), (-1,-1), "MIDDLE"), ("ALIGN", (0,0), (-1,-1), "LEFT"),
         ("LEFTPADDING", (0,0), (-1,-1), 0), ("RIGHTPADDING", (0,0), (-1,-1), 0),
         ("TOPPADDING", (0,0), (-1,-1), 0), ("BOTTOMPADDING", (0,0), (-1,-1), 0)]))
@@ -391,37 +402,35 @@ def _make_pdf_source(row):
         [stamp_holder],
         [Paragraph("Date of issue: " + escape(offer_date), styles["Tiny"])],
     ]
-    employer_cell = Table(employer_rows, colWidths=[73*mm], rowHeights=[8*mm, 19*mm, 7*mm, 29*mm, 8*mm])
+    employer_cell = Table(employer_rows, colWidths=[65*mm], rowHeights=[6*mm, 15*mm, 5*mm, 23*mm, 6*mm])
     employer_cell.setStyle(TableStyle([
         ("VALIGN", (0,0), (-1,-1), "MIDDLE"),
-        ("LEFTPADDING", (0,0), (-1,-1), 1), ("RIGHTPADDING", (0,0), (-1,-1), 1),
-        ("TOPPADDING", (0,0), (-1,-1), 1), ("BOTTOMPADDING", (0,0), (-1,-1), 1),
+        ("LEFTPADDING", (0,0), (-1,-1), 0), ("RIGHTPADDING", (0,0), (-1,-1), 0),
+        ("TOPPADDING", (0,0), (-1,-1), 0), ("BOTTOMPADDING", (0,0), (-1,-1), 0),
     ]))
     employee_cell = Table([[Paragraph("<b>EMPLOYEE ACCEPTANCE</b>", styles["Tiny"])],
-        [Paragraph(escape(row["full_name"]) + "<br/>Passport number: " + escape(row["passport_no"]) + "<br/>Date: __________________", styles["Tiny"])],
-        [Paragraph("Employee signature: __________________________", styles["Tiny"])]],
-        colWidths=[73*mm], rowHeights=[10*mm, 22*mm, 15*mm])
+        [Paragraph(escape(row["full_name"]) + "<br/>Passport number: " + escape(row["passport_no"]) + "<br/>Date: ____________", styles["Tiny"])],
+        [Paragraph("Employee signature: __________________", styles["Tiny"])]],
+        colWidths=[65*mm], rowHeights=[7*mm, 17*mm, 12*mm])
     employee_cell.setStyle(TableStyle([("VALIGN", (0,0), (-1,-1), "TOP"),
-        ("LEFTPADDING", (0,0), (-1,-1), 1), ("RIGHTPADDING", (0,0), (-1,-1), 1),
-        ("TOPPADDING", (0,0), (-1,-1), 2), ("BOTTOMPADDING", (0,0), (-1,-1), 2)]))
+        ("LEFTPADDING", (0,0), (-1,-1), 0), ("RIGHTPADDING", (0,0), (-1,-1), 0),
+        ("TOPPADDING", (0,0), (-1,-1), 1), ("BOTTOMPADDING", (0,0), (-1,-1), 1)]))
     signatures = Table([[Paragraph("<b>FOR THE EMPLOYER</b>", styles["Tiny"]), Paragraph("<b>EMPLOYEE</b>", styles["Tiny"])],
-        [[employer_cell][0], [employee_cell][0]]], colWidths=[87*mm,87*mm], rowHeights=[9*mm, 82*mm])
+        [employer_cell, employee_cell]], colWidths=[87*mm,87*mm], rowHeights=[7*mm, 57*mm])
     signatures.setStyle(TableStyle([("BOX", (0,0), (-1,-1), .6, colors.HexColor("#AAB1BC")), ("INNERGRID", (0,0), (-1,-1), .5, colors.HexColor("#AAB1BC")),
         ("BACKGROUND", (0,0), (-1,0), colors.HexColor("#EEF1F5")), ("VALIGN", (0,0), (-1,-1), "TOP"),
-        ("LEFTPADDING", (0,0), (-1,-1), 7), ("RIGHTPADDING", (0,0), (-1,-1), 7),
-        ("TOPPADDING", (0,0), (-1,-1), 5), ("BOTTOMPADDING", (0,0), (-1,-1), 5)]))
+        ("LEFTPADDING", (0,0), (-1,-1), 5), ("RIGHTPADDING", (0,0), (-1,-1), 5),
+        ("TOPPADDING", (0,0), (-1,-1), 3), ("BOTTOMPADDING", (0,0), (-1,-1), 3)]))
     story.append(signatures)
-    story.append(Spacer(1, 3*mm))
-    # QR points to a public verification endpoint; never embed passport data in the QR.
+    story.append(Spacer(1, 2*mm))
     public_base = os.environ.get("CHARALAMBIDES_PUBLIC_URL", "https://charalambides-christis-ltd.onrender.com").rstrip("/")
     verify_url = f"{public_base}{url_for('verify_offer', ref_no=row['ref_no'])}"
-    qr_data = verify_url
-    qr_block = Table([[QRCodeFlowable(qr_data, size=39*mm), Paragraph(
+    qr_block = Table([[QRCodeFlowable(verify_url, size=25*mm), Paragraph(
         "<b>OFFER VERIFICATION</b><br/>Scan this QR code to verify the reference number against the company offer register and view the recorded offer details.", styles["Tiny"])]],
-        colWidths=[45*mm,129*mm])
+        colWidths=[31*mm,143*mm], rowHeights=[28*mm])
     qr_block.setStyle(TableStyle([("BOX", (0,0), (-1,-1), .6, colors.HexColor("#AAB1BC")), ("VALIGN", (0,0), (-1,-1), "MIDDLE"),
-        ("LEFTPADDING", (0,0), (-1,-1), 6), ("RIGHTPADDING", (0,0), (-1,-1), 6),
-        ("TOPPADDING", (0,0), (-1,-1), 5), ("BOTTOMPADDING", (0,0), (-1,-1), 5)]))
+        ("LEFTPADDING", (0,0), (-1,-1), 5), ("RIGHTPADDING", (0,0), (-1,-1), 5),
+        ("TOPPADDING", (0,0), (-1,-1), 2), ("BOTTOMPADDING", (0,0), (-1,-1), 2)]))
     story.append(qr_block)
     doc.build(story, onFirstPage=header_footer, onLaterPages=header_footer, canvasmaker=NumberedCanvas)
     buffer.seek(0)
