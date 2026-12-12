@@ -2,19 +2,15 @@ services:
   - type: web
     name: charalambides-job-offer
     runtime: python
-    plan: starter
+    plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn app:app --workers 1 --threads 4 --timeout 120
     healthCheckPath: /
-    disk:
-      name: charalambides-offer-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.8
-      - key: DB_DIR
-        value: /var/data
+      - key: DATABASE_URL
+        sync: false
       - key: CHARALAMBIDES_SECRET_KEY
         generateValue: true
       - key: CHARALAMBIDES_PUBLIC_URL

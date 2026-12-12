@@ -1,16 +1,15 @@
-RENDER DEPLOYMENT - FULL APPLICATION
+NEON POSTGRES + RENDER FREE DEPLOYMENT
 
-1) Upload this whole project folder to a PRIVATE GitHub repository. The included job_offers.db contains existing offer and employer-account data. Do not make the repository public and do not share the database publicly.
-2) In Render, choose New + > Blueprint, connect the private GitHub repository, and select render.yaml.
-3) The Blueprint creates a web service with a persistent disk mounted at /var/data. This disk is required to keep the SQLite database across deploys/restarts. The configured Starter service and disk are paid Render resources; Render free web services do not provide persistent disks.
-4) After Render creates the service, open its Environment settings and set CHARALAMBIDES_PUBLIC_URL to the exact HTTPS service URL, e.g. https://your-service-name.onrender.com (use the actual URL Render assigns). Save and redeploy.
-5) Open https://YOUR-RENDER-SERVICE.onrender.com and test the home page, login, PDF generation, and /verify. Generate a NEW PDF after setting CHARALAMBIDES_PUBLIC_URL so its QR points to Render, not localhost.
-6) Existing SQLite data is copied to /var/data/job_offers.db only on the first startup if that persistent-disk database does not already exist. Later deploys/restarts do not overwrite it. Back up the database regularly.
+1) Keep your GitHub repository PRIVATE. The bundled SQLite database may contain personal offer data and employer account records.
+2) Push this updated project to your GitHub repository.
+3) In Render, open your existing Web Service and connect the repository. Keep the service on the Free plan if that is your chosen plan.
+4) In Render > Environment, add DATABASE_URL using the PostgreSQL connection string from Neon Console > your project > Connect. Choose the production branch and database neondb. Use the pooled connection string if Neon offers that option. Do not paste the connection string into chat or commit it to GitHub.
+5) Keep CHARALAMBIDES_SECRET_KEY configured. Keep CHARALAMBIDES_PUBLIC_URL set to https://charalambides-christis-ltd.onrender.com.
+6) Save changes and deploy. The app detects DATABASE_URL and uses Neon PostgreSQL. If DATABASE_URL is absent, local development uses SQLite.
+7) Neon production branch currently contains empty offers and admins tables. Existing SQLite records have NOT been copied to Neon. Ask for a separate, secure migration before moving passport numbers, dates of birth, or employer account hashes.
+8) No Render Persistent Disk or DB_DIR is needed when DATABASE_URL points to Neon.
 
-IMPORTANT:
-- Keep the GitHub repository PRIVATE because job_offers.db contains personal and employer account records. Use a strong password and limit repository/Render access to authorized people.
-- If the app has an existing employer admin account, use that account. If there is no admin account, only the genuinely authorized employer representative should complete first-time setup.
-- Do not delete/recreate the Render disk or database. Doing so can permanently remove records.
-- The verification page displays personal fields currently included by the app (including passport number and date of birth). Public exposure requires explicit authorization and a lawful basis. Consider removing/masking these fields before public launch.
-- The website's database match is not independent government, immigration, company-registration, or signatory verification.
-- The code has been prepared and syntax-checked, but it has not yet been deployed or tested on your Render account. A live URL exists only after you connect GitHub and deploy.
+SECURITY
+- Never expose DATABASE_URL, database passwords, passport numbers, or date-of-birth data in public repositories or screenshots.
+- Limit Neon and Render access to authorized staff.
+- Use a separate least-privilege database role for the deployed app when practical.
