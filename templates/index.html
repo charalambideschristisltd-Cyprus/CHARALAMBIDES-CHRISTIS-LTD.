@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Offer Generator | Charalambides Christis</title>
+<style>
+:root{--navy:#102b78;--green:#006b3c;--bg:#f2f5f8;--line:#d8dee8;--muted:#5d6675}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 Arial,sans-serif;color:#20242b}header{background:white;border-bottom:3px solid var(--green);padding:18px 5%;display:flex;align-items:center;gap:18px}header img{width:125px;height:auto}h1{font-size:20px;color:var(--navy);margin:0}header p{margin:3px 0 0;color:var(--muted);font-size:13px}main{max-width:1120px;margin:28px auto;padding:0 18px;display:grid;grid-template-columns:minmax(0,2fr) minmax(270px,1fr);gap:22px}.card{background:white;border:1px solid var(--line);border-radius:12px;padding:22px;box-shadow:0 4px 16px #1b2c4510}h2{margin:0 0 15px;color:var(--navy);font-size:18px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}input,textarea,select{width:100%;padding:11px;border:1px solid #cbd3df;border-radius:7px;font:14px Arial;background:#fff}input[readonly]{background:#f1f3f6;color:#404854}textarea{min-height:78px;resize:vertical}.field{margin-bottom:12px}.full{grid-column:1/-1}button,.btn{display:inline-block;background:var(--green);color:white;border:0;padding:11px 17px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none}.btn.secondary{background:var(--navy)}.hint{font-size:12px;color:var(--muted)}.notice{padding:11px;background:#fff4e5;border:1px solid #d59b42;border-radius:8px;font-size:12px;margin-bottom:16px}.flash{padding:10px;background:#eef7f0;border:1px solid #9bc8a5;border-radius:8px;margin-bottom:12px}table{width:100%;border-collapse:collapse;font-size:12px}.actions{display:flex;gap:6px;flex-wrap:wrap}.btn.small,button.small{padding:6px 9px;font-size:11px}.btn.danger{background:#a12e35}td,th{text-align:left;padding:8px 5px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted)}.ref{font-weight:bold;color:var(--navy)}.status{font-weight:bold;font-size:11px}.pending{color:#98620b}.approved{color:#08743d}.rejected{color:#a12e35}.toplinks{margin-left:auto;display:flex;gap:8px;align-items:center}@media(max-width:800px){main{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.full{grid-column:auto}header{padding:14px 18px;flex-wrap:wrap}header img{width:95px}.toplinks{margin-left:0}}
+
+/* Mobile-first refinements */
+html{width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%}
+body{width:100%;min-width:0;overflow-x:hidden}
+main{width:100%;min-width:0}
+.card{min-width:0}
+input,textarea,select,button{max-width:100%;min-width:0}
+input,textarea,select{min-height:44px}
+button,.btn{min-height:42px;touch-action:manipulation}
+.actions form{margin:0}
+@media(max-width:800px){
+  header{align-items:center;gap:12px;padding:14px 16px}
+  header img{width:76px;max-width:24vw}
+  header>div{min-width:0;flex:1}
+  h1{font-size:clamp(17px,4.5vw,21px);line-height:1.25}
+  header p{font-size:12px;overflow-wrap:anywhere}
+  main{display:flex;flex-direction:column;gap:14px;margin:14px auto;padding:0 12px}
+  .card{width:100%;padding:16px;border-radius:10px}
+  .grid{grid-template-columns:minmax(0,1fr);gap:0}
+  .full{grid-column:auto}
+  .field{width:100%;min-width:0;margin-bottom:13px}
+  label{font-size:13px}
+  input,textarea,select{font-size:16px;padding:12px}
+  textarea{min-height:90px}
+  button[type=submit]{width:100%;padding:13px}
+  .notice{font-size:12px;overflow-wrap:anywhere}
+  aside{overflow:hidden}
+  aside table{display:block;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  aside table thead,aside table tbody{min-width:560px}
+  .actions{align-items:flex-start;flex-direction:column}
+  .actions .btn,.actions button{width:100%;text-align:center}
+  .actions form{width:100%}
+  .actions form button{width:100%}
+}
+@media(max-width:380px){
+  header{padding:12px}
+  header img{width:62px}
+  main{padding:0 8px}
+  .card{padding:13px}
+  h2{font-size:17px}
+  .hint{font-size:11px}
+}
+</style></head><body>
+<header><img src="{{ url_for('static', filename='company-logo.png') }}" alt="Company logo"><div><h1>Employment Offer Generator</h1><p>Charalambides Christis Ltd. · Lefkosia, Cyprus</p></div></header>
+<main><section class="card"><h2>Enter employee and job details</h2>
+<div class="notice"><strong>Company-issued offer:</strong> Complete the details below and click Generate PDF. Each offer receives a unique reference and QR verification link. This offer does not replace any separate employment contract or Cyprus work/residence authorization required by law.</div>
+{% with messages = get_flashed_messages() %}{% if messages %}{% for message in messages %}<div class="flash">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+<form method="post" action="{{ url_for('generate') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="grid">
+<div class="field"><label for="full_name">Employee full name *</label><input id="full_name" name="full_name" required placeholder="e.g. MUHAMMAD USAMA"></div>
+<div class="field"><label for="passport_no">Passport number *</label><input id="passport_no" name="passport_no" required placeholder="Passport number"></div>
+<div class="field"><label for="date_of_birth">Date of birth *</label><input id="date_of_birth" name="date_of_birth" type="date" required></div>
+<div class="field"><label>Nationality</label><input value="Pakistani" readonly><input type="hidden" name="nationality" value="Pakistani"></div>
+<div class="field"><label for="job_title">Job position *</label><select id="job_title" name="job_title" required><option value="" selected disabled>-- Select job position --</option><option>Production Worker</option><option>Production Line Operator</option><option>Packaging Operator</option><option>Packing Worker</option><option>Machine Operator</option><option>Warehouse Worker</option><option>Storekeeper</option><option>Forklift Operator</option><option>Quality Control Assistant</option><option>Food Processing Worker</option><option>Dairy Processing Operator</option><option>Maintenance Technician</option><option>Cleaner</option><option>Driver</option><option>Office Assistant</option><option value="Other">Custom Job</option></select><input id="other_job_title" name="other_job_title" placeholder="Enter custom job title" style="display:none;margin-top:8px"></div>
+<div class="field"><label for="salary">Monthly salary (gross) *</label><input id="salary" name="salary" required placeholder="Select a job to auto-fill salary" inputmode="decimal"><small class="hint">Enter the amount only (for example, €1,200). The PDF will display it as gross per month. Confirm the amount with the employer before approval.</small></div>
+<div class="field"><label>Working hours</label><input value="8 hours per day" readonly></div><div class="field"><label>Contract duration</label><input value="2 years" readonly></div>
+<div class="field"><label for="offer_date_display">Offer date</label><input id="offer_date_display" type="date" value="{{ today }}" readonly><small class="hint">Set automatically to today's Cyprus date.</small></div>
+<div class="field"><label for="joining_date_display">Proposed joining date (automatic)</label><input id="joining_date_display" type="date" value="{{ auto_joining_date }}" readonly><small class="hint">Automatically set to one calendar month after the offer date. This is a proposed date only and remains subject to all required Cyprus work, residence and entry permissions and written confirmation.</small></div>
+<div class="field full"><label>Work location</label><input value="Nisou Industrial Area, 347 Lemesos Ave, 2571 Lefkosia, Cyprus" readonly></div>
+<div class="field full"><label for="accommodation">Accommodation / meals</label><textarea id="accommodation" name="accommodation" readonly>One meal per day. Accommodation will be provided by the employer.</textarea></div>
+<div class="field full"><label for="benefits">Benefits / additional terms</label><textarea id="benefits" name="benefits" readonly>€200 meal allowance per month, paid in addition to the agreed monthly salary.</textarea></div></div>
+<button type="submit">Generate PDF</button><p class="hint">A unique reference number is assigned, the offer is recorded as issued, and the PDF downloads immediately. The QR code checks the matching offer record in this website.</p></form></section>
+<aside class="card"><h2>Recently created offers</h2>{% if recent %}<table><thead><tr><th>Reference / Date</th><th>Employee / Position</th><th>Actions</th></tr></thead><tbody>{% for item in recent %}<tr><td class="ref">{{ item.ref_no }}<br><span>{{ item.created_on }}</span></td><td><strong>{{ item.full_name }}</strong><br>{{ item.job_title }}</td><td><div class="actions"><a class="btn secondary small" href="{{ url_for('view_offer', offer_id=item.id) }}" target="_blank">View PDF</a><form method="post" action="{{ url_for('delete_offer', offer_id=item.id) }}" onsubmit="return confirm('Delete this offer record? A previously downloaded PDF will not be deleted.')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="small danger" type="submit">Delete</button></form></div></td></tr>{% endfor %}</tbody></table>{% else %}<p class="hint">No offers created yet.</p>{% endif %}<hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><p class="hint"><b>Reference format</b><br>CC-YYYY-000001</p><p class="hint"><b>Company contact</b><br>Tel: +357 7000MILK (6455)<br>Fax: +357 22443045</p></aside></main>
+<script>
+const positionSelect=document.getElementById('job_title'),otherPosition=document.getElementById('other_job_title'),salaryInput=document.getElementById('salary');
+const suggestedSalaries={"Production Worker":1200,"Production Line Operator":1250,"Packaging Operator":1200,"Packing Worker":1200,"Machine Operator":1400,"Warehouse Worker":1200,"Storekeeper":1250,"Forklift Operator":1400,"Quality Control Assistant":1400,"Food Processing Worker":1200,"Dairy Processing Operator":1300,"Maintenance Technician":1600,"Cleaner":1200,"Driver":1400,"Office Assistant":1400};
+function toggleOther(){const other=positionSelect.value==='Other';otherPosition.style.display=other?'block':'none';otherPosition.required=other;if(!other)otherPosition.value='';salaryInput.value=other?'':(suggestedSalaries[positionSelect.value]?`€${suggestedSalaries[positionSelect.value].toLocaleString('en-US')}`:'');}
+positionSelect.addEventListener('change',toggleOther);toggleOther();document.querySelector('form').addEventListener('submit',e=>{const amount=Number((salaryInput.value.match(/[0-9][0-9,]*/)?.[0]||'0').replace(/,/g,''));if(!Number.isFinite(amount)||amount<1200){e.preventDefault();alert('Monthly salary must be at least €1,200 gross.');salaryInput.focus();}});
+</script></body></html>

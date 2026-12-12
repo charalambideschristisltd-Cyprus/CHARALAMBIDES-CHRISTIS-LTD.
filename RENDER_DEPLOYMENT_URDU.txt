@@ -1,0 +1,16 @@
+RENDER DEPLOYMENT - FULL APPLICATION
+
+1) Upload this whole project folder to a PRIVATE GitHub repository. The included job_offers.db contains existing offer and employer-account data. Do not make the repository public and do not share the database publicly.
+2) In Render, choose New + > Blueprint, connect the private GitHub repository, and select render.yaml.
+3) The Blueprint creates a web service with a persistent disk mounted at /var/data. This disk is required to keep the SQLite database across deploys/restarts. The configured Starter service and disk are paid Render resources; Render free web services do not provide persistent disks.
+4) After Render creates the service, open its Environment settings and set CHARALAMBIDES_PUBLIC_URL to the exact HTTPS service URL, e.g. https://your-service-name.onrender.com (use the actual URL Render assigns). Save and redeploy.
+5) Open https://YOUR-RENDER-SERVICE.onrender.com and test the home page, login, PDF generation, and /verify. Generate a NEW PDF after setting CHARALAMBIDES_PUBLIC_URL so its QR points to Render, not localhost.
+6) Existing SQLite data is copied to /var/data/job_offers.db only on the first startup if that persistent-disk database does not already exist. Later deploys/restarts do not overwrite it. Back up the database regularly.
+
+IMPORTANT:
+- Keep the GitHub repository PRIVATE because job_offers.db contains personal and employer account records. Use a strong password and limit repository/Render access to authorized people.
+- If the app has an existing employer admin account, use that account. If there is no admin account, only the genuinely authorized employer representative should complete first-time setup.
+- Do not delete/recreate the Render disk or database. Doing so can permanently remove records.
+- The verification page displays personal fields currently included by the app (including passport number and date of birth). Public exposure requires explicit authorization and a lawful basis. Consider removing/masking these fields before public launch.
+- The website's database match is not independent government, immigration, company-registration, or signatory verification.
+- The code has been prepared and syntax-checked, but it has not yet been deployed or tested on your Render account. A live URL exists only after you connect GitHub and deploy.
