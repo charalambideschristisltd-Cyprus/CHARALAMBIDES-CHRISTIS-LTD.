@@ -308,7 +308,7 @@ def _make_pdf_source(row):
         canvas.setFillColor(colors.HexColor("#333333")); canvas.setFont("GreekSans", 7.7)
         for i, line in enumerate(["Nisou Industrial Area, 347 Lemesos Avenue", "2571 Lefkosia, Cyprus",
                                   "Tel: +357 7000MILK (6455)  |  Fax: +357 22443045",
-                                  "Email: charalambideschristisltd@gmail.com"]):
+                                  "Email: info@chandch.com"]):
             canvas.drawString(68*mm, page_h-(23.5+i*3.5)*mm, line)
         canvas.setStrokeColor(colors.HexColor("#006B3C")); canvas.setLineWidth(1.1)
         canvas.line(18*mm, page_h-37*mm, page_w-18*mm, page_h-37*mm)
