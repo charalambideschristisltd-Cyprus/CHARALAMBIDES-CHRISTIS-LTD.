@@ -307,13 +307,14 @@ def _make_pdf_source(row):
         canvas.drawString(68*mm, page_h-19*mm, "CHARALAMBIDES CHRISTIS LTD.")
         canvas.setFillColor(colors.HexColor("#333333")); canvas.setFont("GreekSans", 7.7)
         for i, line in enumerate(["Nisou Industrial Area, 347 Lemesos Avenue", "2571 Lefkosia, Cyprus",
-                                  "Tel: +357 7000MILK (6455)  |  Fax: +357 22443045"]):
-            canvas.drawString(68*mm, page_h-(24+i*4)*mm, line)
+                                  "Tel: +357 7000MILK (6455)  |  Fax: +357 22443045",
+                                  "Email: charalambideschristisltd@gmail.com"]):
+            canvas.drawString(68*mm, page_h-(23.5+i*3.5)*mm, line)
         canvas.setStrokeColor(colors.HexColor("#006B3C")); canvas.setLineWidth(1.1)
         canvas.line(18*mm, page_h-37*mm, page_w-18*mm, page_h-37*mm)
         canvas.setStrokeColor(colors.HexColor("#D5D9E0")); canvas.line(18*mm, 17*mm, page_w-18*mm, 17*mm)
         canvas.setFillColor(colors.HexColor("#6B4B16")); canvas.setFont("GreekSans-Bold", 7.4)
-        footer = "COMPANY-ISSUED OFFER - SCAN QR TO VERIFY REFERENCE"
+        footer = "COMPANY-ISSUED OFFER - SCAN QR CODE TO VERIFY REFERENCE"
         canvas.drawCentredString(page_w/2, 12*mm, footer)
         canvas.setFillColor(colors.HexColor("#555B66")); canvas.setFont("GreekSans", 7.2)
         canvas.drawString(18*mm, 7*mm, "Cyprus time: " + cyprus_now().strftime("%d/%m/%Y %H:%M %Z"))
@@ -368,7 +369,7 @@ def _make_pdf_source(row):
     story += section("8. BENEFITS AND ADDITIONAL TERMS", "In addition to the agreed monthly gross salary, the Employee will receive a fixed meal allowance of two hundred euros (€200) per month. This allowance is additional to the salary and will not be offset against it. The payroll and tax treatment of the allowance will be shown as required by law.")
     story += section("9. ANNUAL LEAVE, SICK LEAVE AND PUBLIC HOLIDAYS", "Annual leave, public/official holidays, and sick leave will be granted in accordance with the applicable laws of the Republic of Cyprus and company policy. Leave requests must be submitted in advance, and in the event of extended sick leave, the Employee must provide a medical certificate from a doctor.")
     story += section("10. PAYROLL RECORDS AND STATUTORY RIGHTS", "All deductions must be lawful, itemised on the payslip and explained to the Employee. Statutory Social Insurance, GHS contributions and any income tax will be handled as required by law. The final payslip will show gross pay, the €200 meal allowance where applicable, each deduction and the net amount paid. Nothing in this offer reduces the Employee's mandatory rights under the laws of the Republic of Cyprus.")
-    story += section("10. HEALTH, SAFETY AND INSURANCE", "The Employer will maintain the workplace health and safety arrangements and statutory employer insurance required under the laws of the Republic of Cyprus. The Employee is expected to follow the Employer's reasonable health and safety instructions and report workplace hazards or incidents promptly.")
+    story += section("11. HEALTH, SAFETY AND INSURANCE", "The Employer will maintain the workplace health and safety arrangements and statutory employer insurance required under the laws of the Republic of Cyprus. The Employee is expected to follow the Employer's reasonable health and safety instructions and report workplace hazards or incidents promptly.")
 
     # Keep the final acceptance page compact so the document reliably remains 3 pages.
     styles.add(ParagraphStyle(name="FinalBodyCompact", parent=styles["BodyText"], fontName="GreekSans", fontSize=7.5,
@@ -378,10 +379,10 @@ def _make_pdf_source(row):
     story += [PageBreak(), Paragraph("FINAL TERMS AND ACCEPTANCE", styles["PageHeading"])]
     def final_section_compact(title, text):
         return [Paragraph(title, styles["FinalSectionHeadCompact"]), Paragraph(str(text), styles["FinalBodyCompact"])]
-    story += final_section_compact("11. ITEMS TO BE CONFIRMED BEFORE SIGNING", "The confirmed terms in this offer include: a 6-day working week (8 hours per day) with Sunday as the weekly rest day; overtime compensated in accordance with Cyprus government law; full payment of the agreed salary on a fixed monthly pay date with only lawful statutory deductions itemized on the payslip; shared accommodation with accommodation, electricity, and water bills paid by the Employer (mobile/personal calls borne by the Employee); and annual leave, public holidays, and sick leave under Cyprus law and company policy. Operational details such as daily shift start/finish times, break periods, exact monthly pay date, and accommodation address will be specified in the written employment agreement.")
-    story += final_section_compact("12. TRAVEL AND ARRIVAL ARRANGEMENTS", "Airfare to Cyprus, airport collection, local transportation and other relocation expenses are not included in this offer unless the Employer and Employee expressly agree otherwise in a separate written document.")
-    story += final_section_compact("13. GOVERNING LAW AND DISPUTES", "The employment relationship is governed by the applicable laws of the Republic of Cyprus. Any dispute or employment-related issue will be handled in accordance with the procedures and competent authorities provided for by applicable law.")
-    story += final_section_compact("14. ENTIRE AGREEMENT AND AMENDMENTS", "This offer summarizes the proposed principal terms of employment and is to be read together with the written employment agreement. Any change to the agreed terms will take effect only when recorded in writing and accepted by both parties. Nothing in this offer limits either party's rights or obligations under mandatory Cyprus employment law.")
+    story += final_section_compact("12. ITEMS TO BE CONFIRMED BEFORE SIGNING", "The confirmed terms in this offer include: a 6-day working week (8 hours per day) with Sunday as the weekly rest day; overtime compensated in accordance with Cyprus government law; full payment of the agreed salary on a fixed monthly pay date with only lawful statutory deductions itemized on the payslip; shared accommodation with accommodation, electricity, and water bills paid by the Employer (mobile/personal calls borne by the Employee); and annual leave, public holidays, and sick leave under Cyprus law and company policy. Operational details such as daily shift start/finish times, break periods, exact monthly pay date, and accommodation address will be specified in the written employment agreement.")
+    story += final_section_compact("13. TRAVEL AND ARRIVAL ARRANGEMENTS", "Airfare to Cyprus, airport collection, local transportation and other relocation expenses are not included in this offer unless the Employer and Employee expressly agree otherwise in a separate written document.")
+    story += final_section_compact("14. GOVERNING LAW AND DISPUTES", "The employment relationship is governed by the applicable laws of the Republic of Cyprus. Any dispute or employment-related issue will be handled in accordance with the procedures and competent authorities provided for by applicable law.")
+    story += final_section_compact("15. ENTIRE AGREEMENT AND AMENDMENTS", "This offer summarizes the proposed principal terms of employment and is to be read together with the written employment agreement. Any change to the agreed terms will take effect only when recorded in writing and accepted by both parties. Nothing in this offer limits either party's rights or obligations under mandatory Cyprus employment law.")
     story += [Spacer(1, 1.5*mm), Paragraph("SIGNATURES", styles["FinalSectionHeadCompact"])]
     offer_date = row["created_on"] or english_date(cyprus_now().date())
 
